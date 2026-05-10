@@ -84,7 +84,6 @@ import java.util.concurrent.Executors;
  VideoTranscodingRequest request =
     new VideoTranscodingRequest.Builder(srcUri, dstUri, videoFormat).build();
  }</pre>
- @hide
  */
 @MinSdk(Build.VERSION_CODES.S)
 @RequiresApi(Build.VERSION_CODES.S)

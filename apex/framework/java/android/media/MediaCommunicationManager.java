@@ -176,7 +176,6 @@ public class MediaCommunicationManager {
      * This requires the {@link android.Manifest.permission#MEDIA_CONTENT_CONTROL} permission be
      * held by the calling app.
      * </p>
-     * @hide
      */
     @SystemApi(client = MODULE_LIBRARIES)
     @RequiresPermission(MEDIA_CONTENT_CONTROL)
@@ -211,7 +210,6 @@ public class MediaCommunicationManager {
 
     /**
      * Stops receiving active sessions updates on the specified callback.
-     * @hide
      */
     @SystemApi(client = MODULE_LIBRARIES)
     public void unregisterSessionCallback(@NonNull SessionCallback callback) {
@@ -267,7 +265,6 @@ public class MediaCommunicationManager {
      * @param asSystemService if {@code true}, the event is sent to the session as if it was come
      *                        from the system service instead of the app process. It only affects
      *                        {@link MediaSession.Callback#getCurrentControllerInfo()}.
-     * @hide
      */
     @SystemApi(client = SystemApi.Client.MODULE_LIBRARIES)
     public void dispatchMediaKeyEvent(@NonNull KeyEvent keyEvent, boolean asSystemService) {
@@ -291,7 +288,6 @@ public class MediaCommunicationManager {
     /**
      * Callback for listening to changes to the sessions.
      * @see #registerSessionCallback(Executor, SessionCallback)
-     * @hide
      *
      * @deprecated Use {@link MediaSessionManager} instead.
      */

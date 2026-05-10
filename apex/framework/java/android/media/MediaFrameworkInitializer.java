@@ -30,8 +30,6 @@ import com.android.modules.utils.build.SdkLevel;
 
 /**
  * Class for performing registration for all media services on com.android.media apex.
- *
- * @hide
  */
 @MinSdk(Build.VERSION_CODES.S)
 @RequiresApi(Build.VERSION_CODES.S)

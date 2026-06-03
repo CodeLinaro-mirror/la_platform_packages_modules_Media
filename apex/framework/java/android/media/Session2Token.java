@@ -16,6 +16,7 @@
 
 package android.media;
 
+import android.annotation.Hide;
 import android.annotation.IntDef;
 import android.annotation.FlaggedApi;
 import android.annotation.NonNull;
@@ -72,9 +73,7 @@ public final class Session2Token implements Parcelable {
                 }
             };
 
-    /**
-     * @hide
-     */
+    @Hide
     @Retention(RetentionPolicy.SOURCE)
     @IntDef(prefix = "TYPE_", value = {TYPE_SESSION, TYPE_SESSION_SERVICE})
     public @interface TokenType {

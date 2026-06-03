@@ -16,6 +16,7 @@
 
 package android.media;
 
+import android.annotation.Hide;
 import android.os.Parcel;
 import android.os.Parcelable;
 
@@ -57,8 +58,8 @@ import android.os.Parcelable;
  * </ul> </li>
  * </ul>
  * <p>Users should use {@link Builder} to change {@link BufferingParams}.
- * @hide
  */
+@Hide
 public final class BufferingParams implements Parcelable {
     private static final int BUFFERING_NO_MARK = -1;
 

@@ -16,6 +16,7 @@
 
 package android.media;
 
+import android.annotation.Hide;
 import android.annotation.StringDef;
 import android.os.Build;
 
@@ -54,7 +55,7 @@ public final class MediaFeature {
         public static final String HLG = "android.media.feature.hdr.hlg";
     }
 
-    /** @hide */
+    @Hide
     @StringDef({
             HdrType.DOLBY_VISION,
             HdrType.HDR10,

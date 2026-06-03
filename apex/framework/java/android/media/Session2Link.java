@@ -16,6 +16,7 @@
 
 package android.media;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.os.Binder;
 import android.os.Bundle;
@@ -30,8 +31,8 @@ import java.util.Objects;
 
 /**
  * Handles incoming commands from {@link MediaController2} to {@link MediaSession2}.
- * @hide
  */
+@Hide
 // @SystemApi
 public final class Session2Link implements Parcelable {
     private static final String TAG = "Session2Link";

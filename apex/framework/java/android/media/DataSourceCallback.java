@@ -17,6 +17,7 @@
 
 package android.media;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 
 import java.io.Closeable;
@@ -31,9 +32,8 @@ import java.io.IOException;
  * modifications to the state of your DataSourceCallback are visible to future calls. This means
  * you don't need to do your own synchronization unless you're modifying the
  * DataSourceCallback from another thread while it's being used by the framework.</p>
- *
- * @hide
  */
+@Hide
 public abstract class DataSourceCallback implements Closeable {
 
     public static final int END_OF_STREAM = -1;

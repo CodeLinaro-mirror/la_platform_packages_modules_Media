@@ -16,6 +16,7 @@
 
 package android.media;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.content.ContentResolver;
 import android.net.Uri;
@@ -280,8 +281,8 @@ public final class ApplicationMediaCapabilities implements Parcelable {
 
     /**
      * Whether handling of slow-motion video is supported
-     * @hide
      */
+    @Hide
     public boolean isSlowMotionSupported() {
         return mIsSlowMotionSupported;
     }
@@ -615,8 +616,8 @@ public final class ApplicationMediaCapabilities implements Parcelable {
          * If an application indicates support for slow-motion, it is application's responsibility
          * to parse the slow-motion videos using their own parser or using support library.
          * @see android.media.MediaFormat#KEY_SLOW_MOTION_MARKERS
-         * @hide
          */
+        @Hide
         @NonNull
         public Builder setSlowMotionSupported(boolean slowMotionSupported) {
             mIsSlowMotionSupported = slowMotionSupported;

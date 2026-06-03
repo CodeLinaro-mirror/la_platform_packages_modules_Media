@@ -16,6 +16,7 @@
 
 package android.media;
 
+import android.annotation.Hide;
 import android.os.Binder;
 import android.os.IBinder;
 import android.os.Parcel;
@@ -38,9 +39,8 @@ import java.util.List;
  * each object is the same type, or else unparceling then reparceling the data may yield
  * a different result if the class name encoded in the Parcelable is a Base type.
  * See b/17671747.
- *
- * @hide
  */
+@Hide
 abstract class BaseMediaParceledListSlice<T> implements Parcelable {
     private static String TAG = "BaseMediaParceledListSlice";
     private static final boolean DEBUG = false;

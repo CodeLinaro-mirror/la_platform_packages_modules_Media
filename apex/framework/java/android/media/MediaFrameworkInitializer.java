@@ -16,6 +16,7 @@
 
 package android.media;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.SystemApi;
 import android.annotation.SystemApi.Client;
@@ -61,7 +62,7 @@ public class MediaFrameworkInitializer {
         sMediaServiceManager = mediaServiceManager;
     }
 
-    /** @hide */
+    @Hide
     public static MediaServiceManager getMediaServiceManager() {
         return sMediaServiceManager;
     }

@@ -20,6 +20,7 @@ import static android.annotation.SystemApi.Client.MODULE_LIBRARIES;
 
 import android.annotation.CallbackExecutor;
 import android.annotation.FlaggedApi;
+import android.annotation.Hide;
 import android.annotation.IntRange;
 import android.annotation.NonNull;
 import android.annotation.RequiresPermission;
@@ -89,9 +90,7 @@ public class MediaCommunicationManager {
     // TODO: remove this when MCS implements dispatchMediaKeyEvent.
     private MediaSessionManager mMediaSessionManager;
 
-    /**
-     * @hide
-     */
+    @Hide
     public MediaCommunicationManager(@NonNull Context context) {
         if (!SdkLevel.isAtLeastS()) {
             throw new UnsupportedOperationException("Android version must be S or greater.");
@@ -110,8 +109,8 @@ public class MediaCommunicationManager {
      * Notifies that a new {@link MediaSession2} with type {@link Session2Token#TYPE_SESSION} is
      * created.
      * @param token newly created session2 token
-     * @hide
      */
+    @Hide
     public void notifySession2Created(@NonNull Session2Token token) {
         Objects.requireNonNull(token, "token shouldn't be null");
         if (token.getType() != Session2Token.TYPE_SESSION) {
@@ -135,8 +134,8 @@ public class MediaCommunicationManager {
      *            {@link MediaSession#getCurrentControllerInfo()} or
      *            {@link MediaBrowserService#getCurrentBrowserInfo()}.
      * @return {@code true} if the remote user is trusted or {@code false} otherwise.
-     * @hide
      */
+    @Hide
     public boolean isTrustedForMediaControl(@NonNull MediaSessionManager.RemoteUserInfo userInfo) {
         Objects.requireNonNull(userInfo, "userInfo shouldn't be null");
         if (userInfo.getPackageName() == null) {

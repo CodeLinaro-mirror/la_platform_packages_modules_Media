@@ -13,9 +13,12 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+// LINT.IfChange
 package android.media;
 
 import android.annotation.CheckResult;
+import android.annotation.FlaggedApi;
+import android.annotation.Hide;
 import android.annotation.IntDef;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
@@ -30,6 +33,7 @@ import android.util.SparseArray;
 
 import androidx.annotation.RequiresApi;
 
+import com.android.media.mainline.flags.Flags;
 import com.android.modules.utils.build.SdkLevel;
 
 import com.google.android.exoplayer2.C;
@@ -125,7 +129,7 @@ import java.util.function.Function;
  *     private int bytesWrittenCount = 0;
  *
  *     &#64;Override
- *     public void onSeekMapFound(int i, &#64;NonNull MediaFormat mediaFormat) {
+ *     public void onSeekMapFound(&#64;NonNull SeekMap seekMap) {
  *       // Do nothing.
  *     }
  *
@@ -217,9 +221,8 @@ public final class MediaParser {
          * For each {@link #getSeekPoints} call, returns a single {@link SeekPoint} whose {@link
          * SeekPoint#timeMicros} matches the requested timestamp, and whose {@link
          * SeekPoint#position} is 0.
-         *
-         * @hide
          */
+        @Hide
         public static final SeekMap DUMMY = new SeekMap(new DummyExoPlayerSeekMap());
 
         private final com.google.android.exoplayer2.extractor.SeekMap mExoPlayerSeekMap;
@@ -234,6 +237,26 @@ public final class MediaParser {
         }
 
         /**
+         * Returns whether the given track has its own {@linkplain SeekPoint seek points}.
+         *
+         * <p>The {@code trackIndex} is the same index passed to {@link
+         * OutputConsumer#onTrackDataFound(int, TrackData)}.
+         *
+         * <p>This method can return {@code false} for all tracks even when {@link #isSeekable()}
+         * returns {@code true}. In such cases, seeking is supported for the container, but not on a
+         * per-track basis. When this method returns {@code false} for a given track, calling {@link
+         * #getSeekPoints(long, int)} for that track will fall back to using the container's seek
+         * points.
+         *
+         * @param trackIndex The index of the track.
+         * @return Whether seeking is supported for the track.
+         */
+        @FlaggedApi(Flags.FLAG_MEDIAPARSER_TRACK_AWARE_SEEKING)
+        public boolean trackHasSeekPoints(int trackIndex) {
+            return false;
+        }
+
+        /**
          * Returns the duration of the stream in microseconds or {@link #UNKNOWN_DURATION} if the
          * duration is unknown.
          */
@@ -243,7 +266,7 @@ public final class MediaParser {
         }
 
         /**
-         * Obtains {@link SeekPoint SeekPoints} for the specified seek time in microseconds.
+         * Obtains {@linkplain SeekPoint seek points} for the specified seek time in microseconds.
          *
          * <p>{@code getSeekPoints(timeMicros).first} contains the latest seek point for samples
          * with timestamp equal to or smaller than {@code timeMicros}.
@@ -253,12 +276,35 @@ public final class MediaParser {
          * {@code timeMicros}, the returned pair will contain the same {@link SeekPoint} twice.
          *
          * @param timeMicros A seek time in microseconds.
-         * @return The corresponding {@link SeekPoint SeekPoints}.
+         * @return The corresponding {@linkplain SeekPoint seek points}.
          */
         @NonNull
         public Pair<SeekPoint, SeekPoint> getSeekPoints(long timeMicros) {
             SeekPoints seekPoints = mExoPlayerSeekMap.getSeekPoints(timeMicros);
             return new Pair<>(toSeekPoint(seekPoints.first), toSeekPoint(seekPoints.second));
+        }
+
+        /**
+         * Obtains {@linkplain SeekPoint seek points} for the specified seek time in microseconds,
+         * using cue points from a specific track.
+         *
+         * <p>This method is similar to {@link #getSeekPoints(long)}, but allows specifying a {@code
+         * trackIndex}. The {@code trackIndex} is the same index passed to {@link
+         * OutputConsumer#onTrackDataFound(int, TrackData)}.
+         *
+         * <p>Use {@link #trackHasSeekPoints(int)} to check if a track has its own seek points. If
+         * it returns {@code false} for the given {@code trackIndex}, this method will fall back to
+         * using the container's seek points, which is equivalent to calling {@link
+         * #getSeekPoints(long)}.
+         *
+         * @param timeMicros A seek time in microseconds.
+         * @param trackIndex The index of the track to use for finding seek points.
+         * @return The corresponding {@linkplain SeekPoint seek points}.
+         */
+        @FlaggedApi(Flags.FLAG_MEDIAPARSER_TRACK_AWARE_SEEKING)
+        @NonNull
+        public Pair<SeekPoint, SeekPoint> getSeekPoints(long timeMicros, int trackIndex) {
+            return getSeekPoints(timeMicros);
         }
     }
 
@@ -475,7 +521,7 @@ public final class MediaParser {
 
     // Sample flags.
 
-    /** @hide */
+    @Hide
     @Retention(RetentionPolicy.SOURCE)
     @IntDef(
             flag = true,
@@ -512,12 +558,18 @@ public final class MediaParser {
     public static final int SAMPLE_FLAG_LAST_SAMPLE = 1 << 29;
     /** Indicates that the sample is (at least partially) encrypted. */
     public static final int SAMPLE_FLAG_ENCRYPTED = 1 << 30;
-    /** Indicates that the sample should be decoded but not rendered. */
+    /**
+     * Indicates that the sample should be decoded but not rendered.
+     *
+     * @deprecated This flag is no longer supported and will be ignored.
+     */
+    @Deprecated
+    @FlaggedApi(Flags.FLAG_DEPRECATE_MEDIAPARSER_SAMPLE_FLAG_DECODE_ONLY)
     public static final int SAMPLE_FLAG_DECODE_ONLY = 1 << 31;
 
     // Parser implementation names.
 
-    /** @hide */
+    @Hide
     @Retention(RetentionPolicy.SOURCE)
     @StringDef(
             prefix = {"PARSER_NAME_"},
@@ -596,7 +648,7 @@ public final class MediaParser {
 
     // MediaParser parameters.
 
-    /** @hide */
+    @Hide
     @Retention(RetentionPolicy.SOURCE)
     @StringDef(
             prefix = {"PARAMETER_"},
@@ -619,7 +671,14 @@ public final class MediaParser {
                 PARAMETER_TS_DETECT_ACCESS_UNITS,
                 PARAMETER_TS_ENABLE_HDMV_DTS_AUDIO_STREAMS,
                 PARAMETER_IN_BAND_CRYPTO_INFO,
-                PARAMETER_INCLUDE_SUPPLEMENTAL_DATA
+                PARAMETER_INCLUDE_SUPPLEMENTAL_DATA,
+                PARAMETER_IGNORE_TIMESTAMP_OFFSET,
+                PARAMETER_EAGERLY_EXPOSE_TRACKTYPE,
+                PARAMETER_EXPOSE_DUMMY_SEEKMAP,
+                PARAMETER_EXPOSE_CHUNK_INDEX_AS_MEDIA_FORMAT,
+                PARAMETER_EXPOSE_CAPTION_FORMATS,
+                PARAMETER_OVERRIDE_IN_BAND_CAPTION_DECLARATIONS,
+                PARAMETER_EXPOSE_EMSG_TRACK
             })
     public @interface ParameterName {}
 
@@ -751,6 +810,7 @@ public final class MediaParser {
      */
     public static final String PARAMETER_TS_ENABLE_HDMV_DTS_AUDIO_STREAMS =
             "android.media.mediaparser.ts.enableHdmvDtsAudioStreams";
+
     /**
      * Sets whether encryption data should be sent in-band with the sample data, as per {@link
      * OutputConsumer#onSampleDataFound}. {@code boolean} expected. Default value is {@code false}.
@@ -775,20 +835,20 @@ public final class MediaParser {
      *             </ul>
      *       </ul>
      * </ul>
-     *
-     * @hide
      */
+    @Hide
     public static final String PARAMETER_IN_BAND_CRYPTO_INFO =
             "android.media.mediaparser.inBandCryptoInfo";
+
     /**
      * Sets whether supplemental data should be included as part of the sample data. {@code boolean}
      * expected. Default value is {@code false}. See {@link #SAMPLE_FLAG_HAS_SUPPLEMENTAL_DATA} for
      * information about the sample data format.
-     *
-     * @hide
      */
+    @Hide
     public static final String PARAMETER_INCLUDE_SUPPLEMENTAL_DATA =
             "android.media.mediaparser.includeSupplementalData";
+
     /**
      * Sets whether sample timestamps may start from non-zero offsets. {@code boolean} expected.
      * Default value is {@code false}.
@@ -796,11 +856,11 @@ public final class MediaParser {
      * <p>When set to true, sample timestamps will not be offset to start from zero, and the media
      * provided timestamps will be used instead. For example, transport stream sample timestamps
      * will not be converted to a zero-based timebase.
-     *
-     * @hide
      */
+    @Hide
     public static final String PARAMETER_IGNORE_TIMESTAMP_OFFSET =
             "android.media.mediaparser.ignoreTimestampOffset";
+
     /**
      * Sets whether each track type should be eagerly exposed. {@code boolean} expected. Default
      * value is {@code false}.
@@ -809,11 +869,11 @@ public final class MediaParser {
      * OutputConsumer#onTrackDataFound} containing a single-value {@link MediaFormat}. The key for
      * the track type is {@code "track-type-string"}, and the possible values are {@code "video"},
      * {@code "audio"}, {@code "text"}, {@code "metadata"}, and {@code "unknown"}.
-     *
-     * @hide
      */
+    @Hide
     public static final String PARAMETER_EAGERLY_EXPOSE_TRACKTYPE =
             "android.media.mediaparser.eagerlyExposeTrackType";
+
     /**
      * Sets whether a dummy {@link SeekMap} should be exposed before starting extraction. {@code
      * boolean} expected. Default value is {@code false}.
@@ -821,9 +881,8 @@ public final class MediaParser {
      * <p>For each {@link SeekMap#getSeekPoints} call, the dummy {@link SeekMap} returns a single
      * {@link SeekPoint} whose {@link SeekPoint#timeMicros} matches the requested timestamp, and
      * whose {@link SeekPoint#position} is 0.
-     *
-     * @hide
      */
+    @Hide
     public static final String PARAMETER_EXPOSE_DUMMY_SEEKMAP =
             "android.media.mediaparser.exposeDummySeekMap";
 
@@ -845,11 +904,11 @@ public final class MediaParser {
      *   <li>"chunk-index-long-us-times": Contains {@code longs} representing the start time of each
      *       segment, in microseconds.
      * </ul>
-     *
-     * @hide
      */
+    @Hide
     public static final String PARAMETER_EXPOSE_CHUNK_INDEX_AS_MEDIA_FORMAT =
             "android.media.mediaParser.exposeChunkIndexAsMediaFormat";
+
     /**
      * Sets a list of closed-caption {@link MediaFormat MediaFormats} that should be exposed as part
      * of the extracted media. {@code List<MediaFormat>} expected. Default value is an empty list.
@@ -862,11 +921,11 @@ public final class MediaParser {
      *   <p>{@link MediaFormat#KEY_CAPTION_SERVICE_NUMBER}: Determine the channel on which the
      *   captions are transmitted. Optional.
      * </ul>
-     *
-     * @hide
      */
+    @Hide
     public static final String PARAMETER_EXPOSE_CAPTION_FORMATS =
             "android.media.mediaParser.exposeCaptionFormats";
+
     /**
      * Sets whether the value associated with {@link #PARAMETER_EXPOSE_CAPTION_FORMATS} should
      * override any in-band caption service declarations. {@code boolean} expected. Default value is
@@ -874,17 +933,16 @@ public final class MediaParser {
      *
      * <p>When {@code false}, any present in-band caption services information will override the
      * values associated with {@link #PARAMETER_EXPOSE_CAPTION_FORMATS}.
-     *
-     * @hide
      */
+    @Hide
     public static final String PARAMETER_OVERRIDE_IN_BAND_CAPTION_DECLARATIONS =
             "android.media.mediaParser.overrideInBandCaptionDeclarations";
+
     /**
      * Sets whether a track for EMSG events should be exposed in case of parsing a container that
      * supports them. {@code boolean} expected. Default value is {@link false}.
-     *
-     * @hide
      */
+    @Hide
     public static final String PARAMETER_EXPOSE_EMSG_TRACK =
             "android.media.mediaParser.exposeEmsgTrack";
 
@@ -2291,3 +2349,4 @@ public final class MediaParser {
         EXPECTED_TYPE_BY_PARAMETER_NAME = Collections.unmodifiableMap(expectedTypeByParameterName);
     }
 }
+// LINT.ThenChange(MediaParser.java.media3)

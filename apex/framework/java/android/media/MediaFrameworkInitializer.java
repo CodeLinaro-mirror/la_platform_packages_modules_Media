@@ -16,6 +16,7 @@
 
 package android.media;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.SystemApi;
 import android.annotation.SystemApi.Client;
@@ -30,8 +31,6 @@ import com.android.modules.utils.build.SdkLevel;
 
 /**
  * Class for performing registration for all media services on com.android.media apex.
- *
- * @hide
  */
 @MinSdk(Build.VERSION_CODES.S)
 @RequiresApi(Build.VERSION_CODES.S)
@@ -63,7 +62,7 @@ public class MediaFrameworkInitializer {
         sMediaServiceManager = mediaServiceManager;
     }
 
-    /** @hide */
+    @Hide
     public static MediaServiceManager getMediaServiceManager() {
         return sMediaServiceManager;
     }

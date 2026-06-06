@@ -28,6 +28,7 @@ import static android.media.Session2Command.Result.RESULT_INFO_SKIPPED;
 import static android.media.Session2Token.TYPE_SESSION;
 
 import android.annotation.FlaggedApi;
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
 import android.app.PendingIntent;
@@ -741,8 +742,8 @@ public class MediaSession2 implements AutoCloseable {
          * command request.
          *
          * @return {@code true} if the controller is trusted.
-         * @hide
          */
+        @Hide
         public boolean isTrusted() {
             return mIsTrusted;
         }

@@ -41,7 +41,6 @@ import java.util.List;
  * @param <T> The type of the elements in the list.
  * @see BaseMediaParceledListSlice
  * @deprecated This is temporary marked as @SystemApi. Should be removed from the API surface.
- * @hide
  */
 @Deprecated
 @RequiresApi(Build.VERSION_CODES.S)

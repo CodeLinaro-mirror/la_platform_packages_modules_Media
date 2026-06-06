@@ -20,6 +20,7 @@ import static android.Manifest.permission.MEDIA_CONTENT_CONTROL;
 import static android.os.UserHandle.ALL;
 import static android.os.UserHandle.getUserHandleForUid;
 
+import android.annotation.Hide;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
 import android.annotation.RequiresPermission;
@@ -64,8 +65,8 @@ import java.util.concurrent.Executors;
 /**
  * A system service that manages {@link android.media.MediaSession2} creations
  * and their ongoing media playback state.
- * @hide
  */
+@Hide
 @MinSdk(Build.VERSION_CODES.S)
 @RequiresApi(Build.VERSION_CODES.S)
 public class MediaCommunicationService extends SystemService {

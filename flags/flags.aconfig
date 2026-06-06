@@ -15,4 +15,28 @@ flag {
   namespace: "media_solutions"
   description: "Deprecate Mainline MediaSession2 APIs"
   bug: "436851709"
+  is_exported: true
+}
+
+flag {
+    name: "mediaparser_track_aware_seeking"
+    namespace: "media_solutions"
+    description: "Controls the new track-aware seeking APIs in MediaParser.SeekMap."
+    bug: "449951865"
+    is_exported: true
+}
+
+flag {
+    name: "deprecate_mediaparser_sample_flag_decode_only"
+    namespace: "media_solutions"
+    description: "Deprecate the MediaParser.SAMPLE_FLAG_DECODE_ONLY constant."
+    bug: "467326504"
+    is_exported: true
+}
+
+flag {
+    name: "mediaparser_emit_track_duration"
+    namespace: "media_solutions"
+    description: "When enabled, MediaParser emits the track duration in the MediaFormat during onTrackDataFound."
+    bug: "449951865"
 }

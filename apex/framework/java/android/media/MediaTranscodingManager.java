@@ -17,6 +17,7 @@
 package android.media;
 
 import android.annotation.CallbackExecutor;
+import android.annotation.Hide;
 import android.annotation.IntDef;
 import android.annotation.IntRange;
 import android.annotation.NonNull;
@@ -84,7 +85,6 @@ import java.util.concurrent.Executors;
  VideoTranscodingRequest request =
     new VideoTranscodingRequest.Builder(srcUri, dstUri, videoFormat).build();
  }</pre>
- @hide
  */
 @MinSdk(Build.VERSION_CODES.S)
 @RequiresApi(Build.VERSION_CODES.S)
@@ -410,9 +410,7 @@ public final class MediaTranscodingManager {
         return mTranscodingClient;
     }
 
-    /**
-     * @hide
-     */
+    @Hide
     public MediaTranscodingManager(@NonNull Context context) {
         mContext = context;
         mContentResolver = mContext.getContentResolver();
@@ -426,27 +424,28 @@ public final class MediaTranscodingManager {
      * <p> TranscodingRequest encapsulates the desired configuration for the transcoding.
      */
     public abstract static class TranscodingRequest {
+
         /**
          *
          * Default transcoding type.
-         * @hide
          */
+        @Hide
         public static final int TRANSCODING_TYPE_UNKNOWN = 0;
 
         /**
          * TRANSCODING_TYPE_VIDEO indicates that client wants to perform transcoding on a video.
          * <p>Note that currently only support transcoding video file in mp4 format.
-         * @hide
          */
+        @Hide
         public static final int TRANSCODING_TYPE_VIDEO = 1;
 
         /**
          * TRANSCODING_TYPE_IMAGE indicates that client wants to perform transcoding on an image.
-         * @hide
          */
+        @Hide
         public static final int TRANSCODING_TYPE_IMAGE = 2;
 
-        /** @hide */
+        @Hide
         @IntDef(prefix = {"TRANSCODING_TYPE_"}, value = {
                 TRANSCODING_TYPE_UNKNOWN,
                 TRANSCODING_TYPE_VIDEO,
@@ -457,19 +456,18 @@ public final class MediaTranscodingManager {
 
         /**
          * Default value.
-         *
-         * @hide
          */
+        @Hide
         public static final int PRIORITY_UNKNOWN = 0;
+
         /**
          * PRIORITY_REALTIME indicates that the transcoding request is time-critical and that the
          * client wants the transcoding result as soon as possible.
          * <p> Set PRIORITY_REALTIME only if the transcoding is time-critical as it will involve
          * performance penalty due to resource reallocation to prioritize the sessions with higher
          * priority.
-         *
-         * @hide
          */
+        @Hide
         public static final int PRIORITY_REALTIME = 1;
 
         /**
@@ -479,13 +477,11 @@ public final class MediaTranscodingManager {
          * to
          * PRIORITY_OFFLINE if client does not need the result as soon as possible and could accept
          * delay of the transcoding result.
-         *
-         * @hide
-         *
          */
+        @Hide
         public static final int PRIORITY_OFFLINE = 2;
 
-        /** @hide */
+        @Hide
         @IntDef(prefix = {"PRIORITY_"}, value = {
                 PRIORITY_UNKNOWN,
                 PRIORITY_REALTIME,
@@ -530,8 +526,8 @@ public final class MediaTranscodingManager {
          * Desired image format for the destination file.
          * <p> If this is null, source file's image track will be passed through and copied to the
          * destination file.
-         * @hide
          */
+        @Hide
         private @Nullable MediaFormat mImageFormat = null;
 
         @VisibleForTesting
@@ -557,8 +553,8 @@ public final class MediaTranscodingManager {
 
         /**
          * Return the type of the transcoding.
-         * @hide
          */
+        @Hide
         @TranscodingType
         public int getType() {
             return mType;
@@ -606,8 +602,8 @@ public final class MediaTranscodingManager {
 
         /**
          * Return priority of the transcoding.
-         * @hide
          */
+        @Hide
         @TranscodingPriority
         public int getPriority() {
             return mPriority;
@@ -615,8 +611,8 @@ public final class MediaTranscodingManager {
 
         /**
          * Return TestConfig of the transcoding.
-         * @hide
          */
+        @Hide
         @Nullable
         public TranscodingTestConfig getTestConfig() {
             return mTestConfig;
@@ -803,8 +799,8 @@ public final class MediaTranscodingManager {
              * @param priority Must be one of the {@code PRIORITY_*}
              * @return The same builder instance.
              * @throws IllegalArgumentException if flags is invalid.
-             * @hide
              */
+            @Hide
             @NonNull
             public T setPriority(@TranscodingPriority int priority) {
                 if (priority != PRIORITY_OFFLINE && priority != PRIORITY_REALTIME) {
@@ -818,8 +814,8 @@ public final class MediaTranscodingManager {
              * Sets the delay in processing this request.
              * @param config test config.
              * @return The same builder instance.
-             * @hide
              */
+            @Hide
             @VisibleForTesting
             @NonNull
             public T setTestConfig(@NonNull TranscodingTestConfig config) {
@@ -908,8 +904,8 @@ public final class MediaTranscodingManager {
              * @param srcAudioFormatHint A MediaFormat object containing information about the
              *                           source's audio track format that could affect the
              *                           transcoding decision.
-             * @hide
              */
+            @Hide
             VideoFormatResolver(@NonNull ApplicationMediaCapabilities clientCaps,
                     @NonNull MediaFormat srcVideoFormatHint,
                     @NonNull MediaFormat srcAudioFormatHint) {
@@ -1040,8 +1036,8 @@ public final class MediaTranscodingManager {
              *
              * @return the audio track format to be used if transcoding should be performed, and
              *         null otherwise.
-             * @hide
              */
+            @Hide
             @Nullable
             public MediaFormat resolveAudioFormat() {
                 if (!shouldTranscode()) {
@@ -1268,7 +1264,7 @@ public final class MediaTranscodingManager {
         /** The session is paused. */
         public static final int STATUS_PAUSED = 4;
 
-        /** @hide */
+        @Hide
         @IntDef(prefix = { "STATUS_" }, value = {
                 STATUS_PENDING,
                 STATUS_RUNNING,
@@ -1287,7 +1283,7 @@ public final class MediaTranscodingManager {
         /** The session was canceled by the caller. */
         public static final int RESULT_CANCELED = 4;
 
-        /** @hide */
+        @Hide
         @IntDef(prefix = { "RESULT_" }, value = {
                 RESULT_NONE,
                 RESULT_SUCCESS,
@@ -1300,7 +1296,8 @@ public final class MediaTranscodingManager {
 
         // The error code exposed here should be in sync with:
         // frameworks/av/media/libmediatranscoding/aidl/android/media/TranscodingErrorCode.aidl
-        /** @hide */
+
+        @Hide
         @IntDef(prefix = { "TRANSCODING_SESSION_ERROR_" }, value = {
                 ERROR_NONE,
                 ERROR_DROPPED_BY_SERVICE,
@@ -1430,8 +1427,8 @@ public final class MediaTranscodingManager {
          *
          * @return true if successfully resubmit the job to service. False otherwise.
          * @throws UnsupportedOperationException if the retry could not be fulfilled.
-         * @hide
          */
+        @Hide
         public boolean retry() {
             return retryInternal(true /*setHasRetried*/);
         }

@@ -1790,7 +1790,7 @@ public final class MediaParser {
         @Override
         public void durationUs(long durationUs) {
             mDurationUs = durationUs;
-            if (Flags.mediaparserEmitTrackDuration() && mFormat != null) {
+            if (mFormat != null) {
                 // Re-emit if format was already reported to include the newly found duration.
                 emitTrackData();
             }
@@ -1799,7 +1799,7 @@ public final class MediaParser {
         private void emitTrackData() {
             mTrackFormats.put(mTrackIndex, mFormat);
             MediaFormat mediaFormat = toMediaFormat(mFormat);
-            if (Flags.mediaparserEmitTrackDuration() && mDurationUs != C.TIME_UNSET) {
+            if (mDurationUs != C.TIME_UNSET) {
                 mediaFormat.setLong(MediaFormat.KEY_DURATION, mDurationUs);
             }
             mOutputConsumer.onTrackDataFound(

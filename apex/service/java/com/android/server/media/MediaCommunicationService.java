@@ -44,7 +44,6 @@ import android.os.Process;
 import android.os.RemoteException;
 import android.os.UserHandle;
 import android.os.UserManager;
-import android.util.EventLog;
 import android.util.Log;
 import android.util.SparseArray;
 import android.util.SparseIntArray;
@@ -319,17 +318,6 @@ public class MediaCommunicationService extends SystemService {
         public void notifySession2Created(Session2Token sessionToken) {
             final int pid = Binder.getCallingPid();
             final int uid = Binder.getCallingUid();
-            if ((Build.VERSION.SDK_INT >= Build.VERSION_CODES.CINNAMON_BUN
-                            && Process.isPrivateComputeCoreUid(uid))
-                    || (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
-                            && Process.isSdkSandboxUid(uid))) {
-                EventLog.writeEvent(
-                        0x534e4554,
-                        "514738597",
-                        uid,
-                        "PCC/Sandbox media session 2 publication attempt");
-                throw new SecurityException("Sandboxed processes may not publish a MediaSession2");
-            }
             final long token = Binder.clearCallingIdentity();
 
             try {
@@ -405,10 +393,6 @@ public class MediaCommunicationService extends SystemService {
             try {
                 // Check that they can make calls on behalf of the user and get the final user id
                 int resolvedUserId = handleIncomingUser(pid, uid, userId, null);
-                if (!hasMediaControlPermission(pid, uid)
-                        && !hasEnabledNotificationListener(resolvedUserId, uid)) {
-                    throw new SecurityException("Caller must be a trusted media controller or NLS");
-                }
                 ArrayList<Session2Token> result;
                 synchronized (mLock) {
                     result = getSession2TokensLocked(resolvedUserId);
@@ -501,19 +485,6 @@ public class MediaCommunicationService extends SystemService {
             if (DEBUG) {
                 Log.d(TAG, controllerPackageName + " (uid=" + controllerUid
                         + ") doesn't have an enabled notification listener");
-            }
-            return false;
-        }
-
-        private boolean hasEnabledNotificationListener(int userId, int uid) {
-            String[] packages = mContext.getPackageManager().getPackagesForUid(uid);
-            if (packages == null) {
-                return false;
-            }
-            for (String packageName : packages) {
-                if (hasEnabledNotificationListener(userId, packageName, uid)) {
-                    return true;
-                }
             }
             return false;
         }

@@ -27,7 +27,6 @@ import static android.media.Session2Command.Result.RESULT_ERROR_UNKNOWN_ERROR;
 import static android.media.Session2Command.Result.RESULT_INFO_SKIPPED;
 import static android.media.Session2Token.TYPE_SESSION;
 
-import android.annotation.FlaggedApi;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
 import android.content.ComponentName;
@@ -44,8 +43,6 @@ import android.util.ArrayMap;
 import android.util.ArraySet;
 import android.util.Log;
 
-import com.android.media.mainline.flags.Flags;
-
 import java.util.concurrent.Executor;
 
 /**
@@ -60,7 +57,6 @@ import java.util.concurrent.Executor;
  * @deprecated Use the Media3 support library's {@code androidx.media3.session.MediaController}
  *   instead.
  */
-@FlaggedApi(Flags.FLAG_DEPRECATE_MAINLINE_MEDIASESSION2_APIS)
 @Deprecated
 public class MediaController2 implements AutoCloseable {
     static final String TAG = "MediaController2";
@@ -428,7 +424,6 @@ public class MediaController2 implements AutoCloseable {
      * @deprecated Use the Media3 support library's {@code androidx.media3.session.MediaController}
      *   instead.
      */
-    @FlaggedApi(Flags.FLAG_DEPRECATE_MAINLINE_MEDIASESSION2_APIS)
     @Deprecated
     public static final class Builder {
         private Context mContext;
@@ -532,7 +527,6 @@ public class MediaController2 implements AutoCloseable {
      * @deprecated Use the Media3 support library's {@code androidx.media3.session.MediaController}
      *   instead.
      */
-    @FlaggedApi(Flags.FLAG_DEPRECATE_MAINLINE_MEDIASESSION2_APIS)
     @Deprecated
     public abstract static class ControllerCallback {
         /**

@@ -21,7 +21,6 @@ import static android.media.MediaConstants.KEY_PACKAGE_NAME;
 import static android.media.MediaConstants.KEY_PID;
 
 import android.annotation.CallSuper;
-import android.annotation.FlaggedApi;
 import android.annotation.NonNull;
 import android.annotation.Nullable;
 import android.app.Notification;
@@ -39,8 +38,6 @@ import android.os.IBinder;
 import android.util.ArrayMap;
 import android.util.Log;
 
-import com.android.media.mainline.flags.Flags;
-
 import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.List;
@@ -57,7 +54,6 @@ import java.util.Map;
  * @deprecated Use the Media3 support library's {@code androidx.media3.session.MediaSessionService}
  *   instead.
  */
-@FlaggedApi(Flags.FLAG_DEPRECATE_MAINLINE_MEDIASESSION2_APIS)
 @Deprecated
 public abstract class MediaSession2Service extends Service {
     /**
@@ -307,7 +303,6 @@ public abstract class MediaSession2Service extends Service {
      * @deprecated Use the Media3 support library's {@code
      *   androidx.media3.session.MediaSessionService} instead.
      */
-    @FlaggedApi(Flags.FLAG_DEPRECATE_MAINLINE_MEDIASESSION2_APIS)
     @Deprecated
     public static class MediaNotification {
         private final int mNotificationId;

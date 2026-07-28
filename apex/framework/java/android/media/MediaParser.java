@@ -13,7 +13,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-// LINT.IfChange
 package android.media;
 
 import android.annotation.CheckResult;
@@ -32,41 +31,42 @@ import android.util.Pair;
 import android.util.SparseArray;
 
 import androidx.annotation.RequiresApi;
+import androidx.media3.common.C;
+import androidx.media3.common.ColorInfo;
+import androidx.media3.common.DataReader;
+import androidx.media3.common.DrmInitData.SchemeData;
+import androidx.media3.common.Format;
+import androidx.media3.common.ParserException;
+import androidx.media3.common.util.ParsableByteArray;
+import androidx.media3.common.util.TimestampAdjuster;
+import androidx.media3.extractor.ChunkIndex;
+import androidx.media3.extractor.DefaultExtractorInput;
+import androidx.media3.extractor.Extractor;
+import androidx.media3.extractor.ExtractorInput;
+import androidx.media3.extractor.ExtractorOutput;
+import androidx.media3.extractor.PositionHolder;
+import androidx.media3.extractor.SeekMap.SeekPoints;
+import androidx.media3.extractor.TrackAwareSeekMap;
+import androidx.media3.extractor.TrackOutput;
+import androidx.media3.extractor.amr.AmrExtractor;
+import androidx.media3.extractor.flac.FlacExtractor;
+import androidx.media3.extractor.flv.FlvExtractor;
+import androidx.media3.extractor.mkv.MatroskaExtractor;
+import androidx.media3.extractor.mp3.Mp3Extractor;
+import androidx.media3.extractor.mp4.FragmentedMp4Extractor;
+import androidx.media3.extractor.mp4.Mp4Extractor;
+import androidx.media3.extractor.ogg.OggExtractor;
+import androidx.media3.extractor.ts.Ac3Extractor;
+import androidx.media3.extractor.ts.Ac4Extractor;
+import androidx.media3.extractor.ts.AdtsExtractor;
+import androidx.media3.extractor.ts.DefaultTsPayloadReaderFactory;
+import androidx.media3.extractor.ts.PsExtractor;
+import androidx.media3.extractor.ts.TsExtractor;
+import androidx.media3.extractor.wav.WavExtractor;
 
 import com.android.media.mainline.flags.Flags;
 import com.android.modules.utils.build.SdkLevel;
 
-import com.google.android.exoplayer2.C;
-import com.google.android.exoplayer2.Format;
-import com.google.android.exoplayer2.ParserException;
-import com.google.android.exoplayer2.drm.DrmInitData.SchemeData;
-import com.google.android.exoplayer2.extractor.ChunkIndex;
-import com.google.android.exoplayer2.extractor.DefaultExtractorInput;
-import com.google.android.exoplayer2.extractor.Extractor;
-import com.google.android.exoplayer2.extractor.ExtractorInput;
-import com.google.android.exoplayer2.extractor.ExtractorOutput;
-import com.google.android.exoplayer2.extractor.PositionHolder;
-import com.google.android.exoplayer2.extractor.SeekMap.SeekPoints;
-import com.google.android.exoplayer2.extractor.TrackOutput;
-import com.google.android.exoplayer2.extractor.amr.AmrExtractor;
-import com.google.android.exoplayer2.extractor.flac.FlacExtractor;
-import com.google.android.exoplayer2.extractor.flv.FlvExtractor;
-import com.google.android.exoplayer2.extractor.mkv.MatroskaExtractor;
-import com.google.android.exoplayer2.extractor.mp3.Mp3Extractor;
-import com.google.android.exoplayer2.extractor.mp4.FragmentedMp4Extractor;
-import com.google.android.exoplayer2.extractor.mp4.Mp4Extractor;
-import com.google.android.exoplayer2.extractor.ogg.OggExtractor;
-import com.google.android.exoplayer2.extractor.ts.Ac3Extractor;
-import com.google.android.exoplayer2.extractor.ts.Ac4Extractor;
-import com.google.android.exoplayer2.extractor.ts.AdtsExtractor;
-import com.google.android.exoplayer2.extractor.ts.DefaultTsPayloadReaderFactory;
-import com.google.android.exoplayer2.extractor.ts.PsExtractor;
-import com.google.android.exoplayer2.extractor.ts.TsExtractor;
-import com.google.android.exoplayer2.extractor.wav.WavExtractor;
-import com.google.android.exoplayer2.upstream.DataReader;
-import com.google.android.exoplayer2.util.ParsableByteArray;
-import com.google.android.exoplayer2.util.TimestampAdjuster;
-import com.google.android.exoplayer2.video.ColorInfo;
 import com.google.common.base.Ascii;
 
 import java.io.EOFException;
@@ -129,7 +129,7 @@ import java.util.function.Function;
  *     private int bytesWrittenCount = 0;
  *
  *     &#64;Override
- *     public void onSeekMapFound(&#64;NonNull SeekMap seekMap) {
+ *     public void onSeekMapFound(int i, &#64;NonNull SeekMap seekMap) {
  *       // Do nothing.
  *     }
  *
@@ -223,12 +223,15 @@ public final class MediaParser {
          * SeekPoint#position} is 0.
          */
         @Hide
-        public static final SeekMap DUMMY = new SeekMap(new DummyExoPlayerSeekMap());
+        public static final SeekMap DUMMY =
+                new SeekMap(new DummyExoPlayerSeekMap(), /* trackIds= */ new int[0]);
 
-        private final com.google.android.exoplayer2.extractor.SeekMap mExoPlayerSeekMap;
+        private final androidx.media3.extractor.SeekMap mExoPlayerSeekMap;
+        private final int[] mTrackIds;
 
-        private SeekMap(com.google.android.exoplayer2.extractor.SeekMap exoplayerSeekMap) {
+        private SeekMap(androidx.media3.extractor.SeekMap exoplayerSeekMap, int[] trackIds) {
             mExoPlayerSeekMap = exoplayerSeekMap;
+            mTrackIds = trackIds;
         }
 
         /** Returns whether seeking is supported. */
@@ -253,7 +256,11 @@ public final class MediaParser {
          */
         @FlaggedApi(Flags.FLAG_MEDIAPARSER_TRACK_AWARE_SEEKING)
         public boolean trackHasSeekPoints(int trackIndex) {
-            return false;
+            if (trackIndex < 0 || trackIndex >= mTrackIds.length) {
+                throw new IllegalArgumentException("Invalid trackIndex: " + trackIndex);
+            }
+            return (mExoPlayerSeekMap instanceof TrackAwareSeekMap)
+                    && ((TrackAwareSeekMap) mExoPlayerSeekMap).isSeekable(mTrackIds[trackIndex]);
         }
 
         /**
@@ -304,7 +311,17 @@ public final class MediaParser {
         @FlaggedApi(Flags.FLAG_MEDIAPARSER_TRACK_AWARE_SEEKING)
         @NonNull
         public Pair<SeekPoint, SeekPoint> getSeekPoints(long timeMicros, int trackIndex) {
-            return getSeekPoints(timeMicros);
+            if (trackIndex < 0 || trackIndex >= mTrackIds.length) {
+                throw new IllegalArgumentException("Invalid trackIndex: " + trackIndex);
+            }
+            if (mExoPlayerSeekMap instanceof TrackAwareSeekMap) {
+                TrackAwareSeekMap trackAwareSeekMap = (TrackAwareSeekMap) mExoPlayerSeekMap;
+                SeekPoints seekPoints =
+                    trackAwareSeekMap.getSeekPoints(timeMicros, mTrackIds[trackIndex]);
+                return new Pair<>(toSeekPoint(seekPoints.first), toSeekPoint(seekPoints.second));
+            } else {
+                return getSeekPoints(timeMicros);
+            }
         }
     }
 
@@ -1634,7 +1651,7 @@ public final class MediaParser {
 
         private final SchemeInitData[] mSchemeDatas;
 
-        private MediaParserDrmInitData(com.google.android.exoplayer2.drm.DrmInitData exoDrmInitData)
+        private MediaParserDrmInitData(androidx.media3.common.DrmInitData exoDrmInitData)
                 throws IllegalAccessException, InstantiationException, InvocationTargetException {
             mSchemeDatas = new SchemeInitData[exoDrmInitData.schemeDataCount];
             for (int i = 0; i < mSchemeDatas.length; i++) {
@@ -1673,10 +1690,12 @@ public final class MediaParser {
     private final class ExtractorOutputAdapter implements ExtractorOutput {
 
         private final SparseArray<TrackOutput> mTrackOutputAdapters;
+        private final List<Integer> mTrackIds;
         private boolean mTracksEnded;
 
         private ExtractorOutputAdapter() {
             mTrackOutputAdapters = new SparseArray<>();
+            mTrackIds = new ArrayList<>();
         }
 
         @Override
@@ -1686,6 +1705,7 @@ public final class MediaParser {
                 int trackIndex = mTrackOutputAdapters.size();
                 trackOutput = new TrackOutputAdapter(trackIndex);
                 mTrackOutputAdapters.put(id, trackOutput);
+                mTrackIds.add(id);
                 if (mEagerlyExposeTrackType) {
                     MediaFormat mediaFormat = new MediaFormat();
                     mediaFormat.setString("track-type-string", toTypeString(type));
@@ -1702,7 +1722,7 @@ public final class MediaParser {
         }
 
         @Override
-        public void seekMap(com.google.android.exoplayer2.extractor.SeekMap exoplayerSeekMap) {
+        public void seekMap(androidx.media3.extractor.SeekMap exoplayerSeekMap) {
             long durationUs = exoplayerSeekMap.getDurationUs();
             if (durationUs != C.TIME_UNSET) {
                 mDurationMillis = C.usToMs(durationUs);
@@ -1720,7 +1740,11 @@ public final class MediaParser {
                 mOutputConsumer.onTrackDataFound(
                         /* trackIndex= */ 0, new TrackData(mediaFormat, /* drmInitData= */ null));
             }
-            mOutputConsumer.onSeekMapFound(new SeekMap(exoplayerSeekMap));
+            int[] trackIdsArray = new int[mTrackIds.size()];
+            for (int i = 0; i < trackIdsArray.length; i++) {
+                trackIdsArray[i] = mTrackIds.get(i);
+            }
+            mOutputConsumer.onSeekMapFound(new SeekMap(exoplayerSeekMap, trackIdsArray));
         }
     }
 
@@ -1742,6 +1766,9 @@ public final class MediaParser {
         private boolean mHasSubsampleEncryptionData;
         private int mSkippedSupplementalDataBytes;
 
+        private long mDurationUs;
+        private Format mFormat;
+
         private TrackOutputAdapter(int trackIndex) {
             mTrackIndex = trackIndex;
             mScratchIvSpace = new byte[16]; // Size documented in CryptoInfo.
@@ -1750,15 +1777,34 @@ public final class MediaParser {
             mEncryptionDataReadState = STATE_READING_SIGNAL_BYTE;
             mLastOutputEncryptionPattern =
                     new CryptoInfo.Pattern(/* blocksToEncrypt= */ 0, /* blocksToSkip= */ 0);
+            mDurationUs = C.TIME_UNSET;
         }
 
         @Override
         public void format(Format format) {
-            mTrackFormats.put(mTrackIndex, format);
+            mFormat = format;
+            emitTrackData();
+        }
+
+        @Override
+        public void durationUs(long durationUs) {
+            mDurationUs = durationUs;
+            if (mFormat != null) {
+                // Re-emit if format was already reported to include the newly found duration.
+                emitTrackData();
+            }
+        }
+
+        private void emitTrackData() {
+            mTrackFormats.put(mTrackIndex, mFormat);
+            MediaFormat mediaFormat = toMediaFormat(mFormat);
+            if (mDurationUs != C.TIME_UNSET) {
+                mediaFormat.setLong(MediaFormat.KEY_DURATION, mDurationUs);
+            }
             mOutputConsumer.onTrackDataFound(
                     mTrackIndex,
                     new TrackData(
-                            toMediaFormat(format), toFrameworkDrmInitData(format.drmInitData)));
+                            mediaFormat, toFrameworkDrmInitData(mFormat.drmInitData)));
         }
 
         @Override
@@ -2005,7 +2051,7 @@ public final class MediaParser {
     }
 
     private static final class DummyExoPlayerSeekMap
-            implements com.google.android.exoplayer2.extractor.SeekMap {
+            implements androidx.media3.extractor.SeekMap {
 
         @Override
         public boolean isSeekable() {
@@ -2019,8 +2065,8 @@ public final class MediaParser {
 
         @Override
         public SeekPoints getSeekPoints(long timeUs) {
-            com.google.android.exoplayer2.extractor.SeekPoint seekPoint =
-                    new com.google.android.exoplayer2.extractor.SeekPoint(
+            androidx.media3.extractor.SeekPoint seekPoint =
+                    new androidx.media3.extractor.SeekPoint(
                             timeUs, /* position= */ 0);
             return new SeekPoints(seekPoint, seekPoint);
         }
@@ -2191,7 +2237,7 @@ public final class MediaParser {
     }
 
     private DrmInitData toFrameworkDrmInitData(
-            com.google.android.exoplayer2.drm.DrmInitData exoDrmInitData) {
+            androidx.media3.common.DrmInitData exoDrmInitData) {
         try {
             return exoDrmInitData != null && mSchemeInitDataConstructor != null
                     ? new MediaParserDrmInitData(exoDrmInitData)
@@ -2207,7 +2253,7 @@ public final class MediaParser {
 
     /** Returns a new {@link SeekPoint} equivalent to the given {@code exoPlayerSeekPoint}. */
     private static SeekPoint toSeekPoint(
-            com.google.android.exoplayer2.extractor.SeekPoint exoPlayerSeekPoint) {
+            androidx.media3.extractor.SeekPoint exoPlayerSeekPoint) {
         return new SeekPoint(exoPlayerSeekPoint.timeUs, exoPlayerSeekPoint.position);
     }
 
@@ -2242,7 +2288,6 @@ public final class MediaParser {
         @SampleFlags int result = 0;
         result |= (flags & C.BUFFER_FLAG_ENCRYPTED) != 0 ? SAMPLE_FLAG_ENCRYPTED : 0;
         result |= (flags & C.BUFFER_FLAG_KEY_FRAME) != 0 ? SAMPLE_FLAG_KEY_FRAME : 0;
-        result |= (flags & C.BUFFER_FLAG_DECODE_ONLY) != 0 ? SAMPLE_FLAG_DECODE_ONLY : 0;
         result |=
                 (flags & C.BUFFER_FLAG_HAS_SUPPLEMENTAL_DATA) != 0 && mIncludeSupplementalData
                         ? SAMPLE_FLAG_HAS_SUPPLEMENTAL_DATA
@@ -2349,4 +2394,3 @@ public final class MediaParser {
         EXPECTED_TYPE_BY_PARAMETER_NAME = Collections.unmodifiableMap(expectedTypeByParameterName);
     }
 }
-// LINT.ThenChange(MediaParser.java.media3)

@@ -58,7 +58,6 @@ import java.util.concurrent.Executor;
  *
  * @deprecated Use {@link MediaSessionManager} instead.
  */
-@FlaggedApi(Flags.FLAG_DEPRECATE_MAINLINE_MEDIASESSION2_APIS)
 @MinSdk(Build.VERSION_CODES.S)
 @RequiresApi(Build.VERSION_CODES.S)
 @SystemService(Context.MEDIA_COMMUNICATION_SERVICE)
@@ -290,7 +289,6 @@ public class MediaCommunicationManager {
      *
      * @deprecated Use {@link MediaSessionManager} instead.
      */
-    @FlaggedApi(Flags.FLAG_DEPRECATE_MAINLINE_MEDIASESSION2_APIS)
     @Deprecated
     @SystemApi(client = MODULE_LIBRARIES)
     public interface SessionCallback {

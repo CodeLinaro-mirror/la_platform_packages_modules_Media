@@ -6,4 +6,4 @@ klhyun@google.com
 include platform/frameworks/av:/media/janitors/media_solutions_OWNERS
 
 # media reliability team packages/delivers the media mainline builds.
-include platform/frameworks/av:/media/janitors/reliability_mainline_OWNERS
+include platform/frameworks/av:/media/janitors/media_mainline_OWNERS
